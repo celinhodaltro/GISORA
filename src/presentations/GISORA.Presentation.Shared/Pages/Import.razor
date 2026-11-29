@@ -1,0 +1,378 @@
+@page "/import"
+@attribute [Authorize]
+@using GISORA.Application.Common
+@using GISORA.Application.Geospatial
+@using GISORA.Domain.Geospatial
+@using GISORA.Presentation.Shared.Maps
+@using GISORA.Presentation.Shared.Maps.Components
+@inject IGeoDataImportService Importer
+@inject IReferenceLayerStore ReferenceLayers
+
+<PageHeader Title="Importar dados"
+            Description="Adicione KML, KMZ, DXF, CSV, GeoJSON ou GeoJSON Lines como camada de referencia no mapa."
+            Icon="upload_file" />
+
+<div class="import-page">
+    <RadzenCard>
+        <h2 class="import-title">1. Escolha o arquivo</h2>
+
+        <p class="import-text">
+            A importacao cria uma <strong>camada de referencia</strong> para consulta no mapa. Ela nao altera imoveis,
+            quadras ou outros cadastros.
+        </p>
+
+        <InputFile OnChange="OnFileSelected"
+                   accept=".kml,.kmz,.dxf,.csv,.geojson,.json,.geojsonl,.ndgeojson,.jsonl"
+                   class="import-file"
+                   aria-label="Arquivo para importar" />
+
+        @if (_fileName is not null)
+        {
+            <p class="import-file-name">Arquivo: <strong>@_fileName</strong></p>
+
+            <div class="import-fields">
+                <label class="import-field">
+                    <span>Nome da camada</span>
+                    <input @bind="_layerName" placeholder="Ex.: Voo do drone" />
+                </label>
+
+                <label class="import-field">
+                    <span>Formato</span>
+                    <input value="@_format" readonly />
+                </label>
+
+                <label class="import-field">
+                    <span>Onde estao as coordenadas?</span>
+                    <select @bind="_sourceCrs" disabled="@IsFixedCrs">
+                        @if (_format == "GeoJSON")
+                        {
+                            <option value="">Detectar pelo arquivo</option>
+                        }
+
+                        @foreach (var option in CrsCatalog.Supported)
+                        {
+                            <option value="@option.Identifier">@option.Identifier - @option.Name</option>
+                        }
+                    </select>
+                </label>
+
+                <label class="import-field">
+                    <span>Cor da camada</span>
+                    <select @bind="_color">
+                        @foreach (var option in Colors)
+                        {
+                            <option value="@option.Value">@option.Label</option>
+                        }
+                    </select>
+                </label>
+            </div>
+
+            @if (IsFixedCrs)
+            {
+                <p class="import-hint">KML e KMZ usam sempre coordenadas geograficas WGS 84 (EPSG:4326).</p>
+            }
+            else if (_format == "DXF")
+            {
+                <p class="import-hint">
+                    Por padrao usamos SIRGAS 2000 / UTM zona 25S, comum na regiao. Se o desenho estiver em outra zona,
+                    troque acima. As coordenadas do DXF devem estar em metros.
+                </p>
+            }
+
+            <button type="button" class="import-button" disabled="@(_analyzing || _fileBytes is null)" @onclick="AnalyzeAsync">
+                @(_analyzing ? "Analisando..." : "Analisar arquivo")
+            </button>
+        }
+
+        <p class="import-hint">Limite de 10 MB e 5000 feicoes por arquivo. Formatos: KML, KMZ, DXF, CSV, GeoJSON e GeoJSON Lines.</p>
+
+        @if (_error is not null)
+        {
+            <p class="import-error" role="alert">@_error</p>
+        }
+
+        @if (_warnings.Count > 0)
+        {
+            <ul class="import-warnings">
+                @foreach (var warning in _warnings)
+                {
+                    <li>@warning</li>
+                }
+            </ul>
+        }
+    </RadzenCard>
+
+    @if (_preview is not null)
+    {
+        <RadzenCard>
+            <h2 class="import-title">2. Confira no mapa</h2>
+
+            <p class="import-text">
+                @_preview.FeatureCount feicao(oes) encontrada(s) no formato <strong>@_preview.Format</strong>.
+                Use o mapa para confirmar a posicao antes de salvar.
+            </p>
+
+            <div class="import-preview">
+                <MapView @ref="_previewMap"
+                         CenterLatitude="-7.95"
+                         CenterLongitude="-35.25"
+                         Zoom="12"
+                         Height="22rem"
+                         OnReady="ApplyPreviewAsync">
+                    <CoordinateControl Crs="EPSG:4326" />
+                </MapView>
+            </div>
+
+            <button type="button" class="import-button import-button--primary" disabled="@_saving" @onclick="SaveAsync">
+                @(_saving ? "Salvando..." : "Salvar camada")
+            </button>
+        </RadzenCard>
+    }
+
+    <RadzenCard>
+        <h2 class="import-title">Camadas importadas</h2>
+
+        @if (_imported.Count == 0)
+        {
+            <p class="import-text">Nenhuma camada de referencia importada.</p>
+        }
+        else
+        {
+            <ul class="import-list">
+                @foreach (var layer in _imported)
+                {
+                    <li class="import-list__item">
+                        <span class="import-list__swatch" style="background:@layer.Color" aria-hidden="true"></span>
+
+                        <div class="import-list__info">
+                            <strong>@layer.Name</strong>
+                            <span>@layer.Format | @layer.FeatureCount feicao(oes) | @layer.ImportedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+                        </div>
+
+                        <button type="button" class="import-link" @onclick="() => ToggleAsync(layer)">
+                            @(layer.Visible ? "Ocultar" : "Mostrar")
+                        </button>
+
+                        <a class="import-link" href="map">Abrir mapa</a>
+
+                        @if (_confirmDeleteId == layer.Id)
+                        {
+                            <button type="button" class="import-link import-link--danger" @onclick="() => DeleteAsync(layer.Id)">Confirmar</button>
+                            <button type="button" class="import-link" @onclick="CancelDelete">Cancelar</button>
+                        }
+                        else
+                        {
+                            <button type="button" class="import-link import-link--danger" @onclick="() => ConfirmDelete(layer.Id)">Remover</button>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+
+        @if (_message is not null)
+        {
+            <p class="import-success" role="status">@_message</p>
+        }
+    </RadzenCard>
+</div>
+
+@code {
+    private static readonly (string Label, string Value)[] Colors =
+    [
+        ("Azul", "#1351b4"),
+        ("Verde", "#1f7a5c"),
+        ("Laranja", "#c2410c"),
+        ("Roxo", "#6d28d9"),
+        ("Vermelho", "#b91c1c"),
+        ("Cinza", "#475569"),
+    ];
+
+    private IReadOnlyList<ReferenceLayer> _imported = [];
+    private MapView? _previewMap;
+    private byte[]? _fileBytes;
+    private string? _fileName;
+    private string? _layerName;
+    private string _format = string.Empty;
+    private string _sourceCrs = CrsCatalog.Wgs84.Identifier;
+    private string _color = Colors[0].Value;
+    private GeoDataImportResult? _preview;
+    private bool _analyzing;
+    private bool _saving;
+    private Guid? _confirmDeleteId;
+    private string? _error;
+    private string? _message;
+    private IReadOnlyList<string> _warnings = [];
+
+    private bool IsFixedCrs => _format is "KML" or "KMZ";
+
+    protected override async Task OnInitializedAsync() => await ReloadAsync();
+
+    private async Task OnFileSelected(InputFileChangeEventArgs args)
+    {
+        _error = null;
+        _message = null;
+        _warnings = [];
+        _preview = null;
+        _previewMap = null;
+        _fileBytes = null;
+        _fileName = args.File.Name;
+        _layerName = Path.GetFileNameWithoutExtension(args.File.Name);
+        _format = FormatOf(args.File.Name);
+        _sourceCrs = _format switch
+        {
+            "GeoJSON" => string.Empty,
+            "DXF" => CrsCatalog.Sirgas2000Utm25S.Identifier,
+            _ => CrsCatalog.Wgs84.Identifier,
+        };
+
+        try
+        {
+            await using var stream = args.File.OpenReadStream(GeoJsonLimits.MaxBytes);
+            using var memory = new MemoryStream();
+            await stream.CopyToAsync(memory);
+            _fileBytes = memory.ToArray();
+        }
+        catch (IOException)
+        {
+            _error = "O arquivo excede o limite de 10 MB.";
+        }
+    }
+
+    private async Task AnalyzeAsync()
+    {
+        if (_fileBytes is null || _fileName is null)
+        {
+            return;
+        }
+
+        _analyzing = true;
+        _error = null;
+        _message = null;
+        _warnings = [];
+
+        try
+        {
+            var result = await Importer.ImportAsync(new GeoDataImportRequest(
+                _fileName,
+                _fileBytes,
+                IsFixedCrs ? CrsCatalog.Wgs84.Identifier : _sourceCrs,
+                _layerName ?? string.Empty));
+
+            if (result.IsFailure)
+            {
+                _error = result.Error.Message;
+                _preview = null;
+                _previewMap = null;
+
+                return;
+            }
+
+            _preview = result.Value;
+            _warnings = result.Value.Warnings;
+            _layerName = result.Value.LayerName;
+
+            if (_previewMap is not null)
+            {
+                await ApplyPreviewAsync();
+            }
+        }
+        finally
+        {
+            _analyzing = false;
+        }
+    }
+
+    private async Task ApplyPreviewAsync()
+    {
+        if (_previewMap is null || _preview is null)
+        {
+            return;
+        }
+
+        await _previewMap.SetLayerAsync(new MapLayer(
+            "import-preview",
+            _preview.LayerName,
+            _preview.GeoJson,
+            Color: _color));
+
+        await _previewMap.FitBoundsAsync();
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_preview is null)
+        {
+            return;
+        }
+
+        _saving = true;
+        _error = null;
+        _message = null;
+
+        try
+        {
+            await ReferenceLayers.SaveAsync(new ReferenceLayer(
+                Guid.NewGuid(),
+                _preview.LayerName,
+                _preview.Format,
+                _preview.SourceCrs,
+                _preview.GeoJson,
+                _preview.FeatureCount,
+                _color,
+                true,
+                DateTimeOffset.UtcNow));
+
+            _message = "Camada salva. Ela ja aparece no mapa.";
+            _fileBytes = null;
+            _fileName = null;
+            _layerName = null;
+            _preview = null;
+            _previewMap = null;
+            _warnings = [];
+
+            await ReloadAsync();
+        }
+        catch (Exception exception)
+        {
+            _error = $"Nao foi possivel salvar a camada: {exception.Message}";
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task ReloadAsync()
+    {
+        _imported = await ReferenceLayers.ListAsync();
+    }
+
+    private async Task ToggleAsync(ReferenceLayer layer)
+    {
+        await ReferenceLayers.SaveAsync(layer with { Visible = layer.Visible is false });
+        await ReloadAsync();
+    }
+
+    private void ConfirmDelete(Guid id) => _confirmDeleteId = id;
+
+    private void CancelDelete() => _confirmDeleteId = null;
+
+    private async Task DeleteAsync(Guid id)
+    {
+        await ReferenceLayers.DeleteAsync(id);
+        _confirmDeleteId = null;
+        _message = "Camada removida.";
+        await ReloadAsync();
+    }
+
+    private static string FormatOf(string fileName) => Path.GetExtension(fileName).ToLowerInvariant() switch
+    {
+        ".kml" => "KML",
+        ".kmz" => "KMZ",
+        ".dxf" => "DXF",
+        ".csv" => "CSV",
+        ".geojson" or ".json" => "GeoJSON",
+        ".geojsonl" or ".ndgeojson" or ".jsonl" => "GeoJSON Lines",
+        _ => "Desconhecido",
+    };
+}

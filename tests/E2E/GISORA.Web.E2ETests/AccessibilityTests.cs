@@ -44,7 +44,7 @@ public class AccessibilityTests(WebAppFixture fixture)
     {
         var page = await fixture.NewPageAsync();
 
-        foreach (var path in new[] { string.Empty, "/data", "/territory", "/properties", "/cadastro/imoveis" })
+        foreach (var path in new[] { string.Empty, "/data", "/import", "/territory", "/properties", "/cadastro/imoveis" })
         {
             await page.GotoAsync($"{fixture.BaseUrl}{path}");
             await page.WaitForTimeoutAsync(400);
