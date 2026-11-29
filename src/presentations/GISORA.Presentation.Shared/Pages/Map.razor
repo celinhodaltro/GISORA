@@ -12,6 +12,7 @@
 @inject IUrbanBlockQueries UrbanBlockQueries
 @inject IGeoJsonSerializer Serializer
 @inject GeoJsonExportService ExportService
+@inject IReferenceLayerStore ReferenceLayers
 @inject IJSRuntime Js
 
 <PageHeader Title="Mapa"
@@ -139,6 +140,19 @@
                 "Faces de quadra",
                 UrbanBlockMapProjector.ToFaceFeatureCollection(urbanBlocks),
                 Color: "#7c2d12"));
+        }
+
+        var referenceLayers = await ReferenceLayers.ListAsync();
+
+        foreach (var reference in referenceLayers)
+        {
+            _layers.Add(new MapLayer(
+                $"reference-{reference.Id}",
+                reference.Name,
+                reference.GeoJson,
+                reference.Visible,
+                "Referencia",
+                reference.Color));
         }
     }
 
