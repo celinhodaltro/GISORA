@@ -1,7 +1,5 @@
 .overview {
     position: relative;
-    height: calc(100dvh - 3.75rem);
-    margin: -1.75rem -2rem -3rem;
     overflow: hidden;
     background: #eef2f6;
 }
@@ -118,10 +116,6 @@
 }
 
 @media (max-width: 72rem) {
-    .overview {
-        margin: -1.25rem -1rem -2.5rem;
-    }
-
     .overview__panel {
         top: auto;
         right: 0.75rem;
@@ -135,11 +129,5 @@
         top: 0.75rem;
         right: auto;
         left: 0.75rem;
-    }
-}
-
-@media (max-width: 30rem) {
-    .overview {
-        margin: -0.9rem -0.65rem -2rem;
     }
 }

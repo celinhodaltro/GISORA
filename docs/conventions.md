@@ -30,6 +30,14 @@ Excecoes: nenhuma no codigo. Decisoes vao para `docs/adr/`; regras vao para test
 - `Infrastructure` implementa contratos e concentra tecnologia (JS, JSON, HTTP, arquivo).
 - Host compoe dependencias; nao contem regra.
 
+## Design system
+
+- Tokens ficam em `wwwroot/css/gisora.css`: cor, espaco, raio, sombra, altura de controle, transicao e z-index. Pagina nao define valor solto de cor, sombra ou z-index.
+- Padding do conteudo vem de `--gisora-content-padding-block/inline/bottom` no shell. Tela cheia usa `.gisora-fullbleed`, nunca margem negativa fixa.
+- Componentes compartilhados: `.gisora-panel`, `.gisora-field`, `.gisora-control`, `.gisora-button`, `.gisora-table`, `.gisora-badge`, `.gisora-message` e `.gisora-empty-state`.
+- Escala de z-index: cabecalho 30, controle de mapa 600, overlay de mapa 650, dialogo 900, aviso global 1000. Fora da escala, nao usar numero.
+- Estado de tela: vazio, carregando e erro sempre com o mesmo componente e com `role`/`aria-live`.
+
 ## Contratos
 
 - Repositorio para escrita e leitura por identidade.

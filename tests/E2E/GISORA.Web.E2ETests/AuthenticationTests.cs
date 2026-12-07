@@ -89,6 +89,6 @@ public class AuthenticationTests(WebAppFixture fixture)
         await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Criar usuario" }).ClickAsync();
 
         await Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("Usuario criado.");
-        await Expect(page.Locator(".users-table")).ToContainTextAsync("maria@gisora.gov.br");
+        await Expect(page.Locator(".gisora-table")).ToContainTextAsync("maria@gisora.gov.br");
     }
 }
