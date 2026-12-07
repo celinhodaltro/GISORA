@@ -73,26 +73,24 @@ public class VisualIdentityTests(WebAppFixture fixture)
         Assert.True(Math.Abs(map.Height - content.Height) <= 2, $"Mapa com altura {map.Height} para conteudo {content.Height}.");
     }
 
-    [Theory]
-    [InlineData("")]
-    [InlineData("properties")]
-    [InlineData("map")]
-    [InlineData("territory")]
-    [InlineData("cadastro/quadras")]
-    [InlineData("users")]
-    [InlineData("data")]
-    public async Task ScreensHaveNoHorizontalOverflowOnMobile(string route)
+    [Fact]
+    public async Task ScreensHaveNoHorizontalOverflowOnMobile()
     {
+        var routes = new[] { "", "properties", "map", "territory", "cadastro/quadras", "users", "data" };
+
         var page = await fixture.NewPageAsync();
         await page.SetViewportSizeAsync(375, 700);
-        await page.GotoAsync($"{fixture.BaseUrl}/{route}");
 
-        await Expect(page.Locator(".app-brand")).ToBeVisibleAsync();
+        foreach (var route in routes)
+        {
+            await page.GotoAsync($"{fixture.BaseUrl}/{route}");
+            await Expect(page.Locator(".app-brand")).ToBeVisibleAsync();
 
-        var overflow = await page.EvaluateAsync<bool>(
-            "() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1");
+            var overflow = await page.EvaluateAsync<bool>(
+                "() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1");
 
-        Assert.False(overflow, $"/{route} apresentou rolagem horizontal em 375 px.");
+            Assert.False(overflow, $"/{route} apresentou rolagem horizontal em 375 px.");
+        }
     }
 
     [Fact]
