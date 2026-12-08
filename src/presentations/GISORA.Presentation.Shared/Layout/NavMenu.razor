@@ -71,6 +71,11 @@
             <span class="app-nav__label">Mapa</span>
         </NavLink>
 
+        <NavLink class="app-nav__link" href="import" title="Importar dados" @onclick="Navigate">
+            <span class="app-nav__icon" aria-hidden="true"><RadzenIcon Icon="upload_file" /></span>
+            <span class="app-nav__label">Importar dados</span>
+        </NavLink>
+
         @if (Can(AccessRight.ManageTerritory))
         {
             <NavLink class="app-nav__link" href="planning" title="Zoneamento" @onclick="Navigate">

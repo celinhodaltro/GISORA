@@ -21,4 +21,6 @@ public static class StorageNamespaces
     public const string Identity = "identity";
 
     public const string Meta = "meta";
+
+    public const string ReferenceLayers = "reference-layers";
 }

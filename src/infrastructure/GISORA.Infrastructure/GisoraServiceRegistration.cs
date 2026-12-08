@@ -28,6 +28,7 @@ using GISORA.Domain.Territory;
 using GISORA.Domain.UrbanPlanning;
 using GISORA.Infrastructure.Geospatial;
 using GISORA.Infrastructure.Identity;
+using GISORA.Infrastructure.Import;
 using GISORA.Infrastructure.Integrations;
 using GISORA.Infrastructure.Persistence;
 using GISORA.Infrastructure.Persistence.Demo;
@@ -121,6 +122,8 @@ public static class GisoraServiceRegistration
         services.AddScoped<GeoJsonExportService>();
         services.AddScoped<PropertyGeoJsonExportHandler>();
         services.AddScoped<ImportPropertyGeometryHandler>();
+        services.AddScoped<IGeoDataImportService, GeoDataImportService>();
+        services.AddScoped<IReferenceLayerStore, LocalStorageReferenceLayerStore>();
 
         services.AddScoped<CreateMunicipalityHandler>();
         services.AddScoped<CreateUrbanBlockHandler>();
