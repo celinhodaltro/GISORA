@@ -31,8 +31,24 @@
     --gisora-radius-lg: 14px;
     --gisora-shadow-sm: 0 1px 2px rgba(18, 33, 47, 0.06);
     --gisora-shadow-md: 0 4px 16px rgba(18, 33, 47, 0.08);
+    --gisora-shadow-lg: 0 8px 24px rgba(18, 33, 47, 0.16);
     --gisora-font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
     --gisora-font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
+
+    --gisora-header-height: 3.75rem;
+    --gisora-content-padding-block: 1.75rem;
+    --gisora-content-padding-inline: 2rem;
+    --gisora-content-padding-bottom: 3rem;
+
+    --gisora-control-height: 2.5rem;
+    --gisora-transition: 150ms ease;
+    --gisora-focus-ring: 0 0 0 3px rgba(47, 111, 208, 0.28);
+
+    --gisora-z-header: 30;
+    --gisora-z-map-control: 600;
+    --gisora-z-map-overlay: 650;
+    --gisora-z-dialog: 900;
+    --gisora-z-toast: 1000;
 
     --rz-primary: var(--gisora-blue-700);
     --rz-primary-light: var(--gisora-blue-600);
@@ -87,6 +103,36 @@ a {
     outline-offset: 2px;
 }
 
+::selection {
+    background: var(--gisora-blue-100);
+    color: var(--gisora-blue-900);
+}
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #c5d0dc transparent;
+}
+
+*::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-clip: content-box;
+    background-color: #c5d0dc;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background-color: #a9b7c6;
+}
+
 h1:focus,
 h2:focus,
 h3:focus {
@@ -105,7 +151,6 @@ h3:focus {
     gap: var(--gisora-space-2);
     align-items: center;
 }
-
 .gisora-page-header {
     display: flex;
     align-items: center;
@@ -222,30 +267,426 @@ h3:focus {
     color: var(--gisora-muted);
 }
 
+/* Componentes compartilhados */
+
+.gisora-panel {
+    padding: var(--gisora-space-4);
+    background: var(--gisora-surface);
+    border: 1px solid var(--gisora-border);
+    border-radius: var(--gisora-radius-lg);
+}
+
+.gisora-panel__title {
+    margin: 0 0 var(--gisora-space-3);
+    font-size: 0.95rem;
+    font-weight: 650;
+}
+
+.gisora-panel__text {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--gisora-muted);
+}
+
+.gisora-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--gisora-ink-soft);
+}
+
+.gisora-field > span {
+    line-height: 1.2;
+}
+
+.gisora-field input,
+.gisora-field select,
+.gisora-field textarea,
+.gisora-control {
+    width: 100%;
+    min-width: 0;
+    height: var(--gisora-control-height);
+    padding: 0 0.7rem;
+    border: 1px solid var(--gisora-border-strong);
+    border-radius: var(--gisora-radius-sm);
+    background: var(--gisora-surface);
+    color: var(--gisora-ink);
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 400;
+    transition: border-color var(--gisora-transition), box-shadow var(--gisora-transition);
+}
+
+.gisora-field textarea {
+    height: auto;
+    min-height: 6rem;
+    padding: 0.6rem 0.7rem;
+    line-height: 1.45;
+    resize: vertical;
+}
+
+.gisora-field input::placeholder,
+.gisora-field textarea::placeholder {
+    color: #8b9aa9;
+}
+
+.gisora-field input:hover,
+.gisora-field select:hover,
+.gisora-field textarea:hover,
+.gisora-control:hover {
+    border-color: #a9b7c6;
+}
+
+.gisora-field input:focus,
+.gisora-field select:focus,
+.gisora-field textarea:focus,
+.gisora-control:focus {
+    outline: none;
+    border-color: var(--gisora-blue-600);
+    box-shadow: var(--gisora-focus-ring);
+}
+
+.gisora-field input:disabled,
+.gisora-field select:disabled,
+.gisora-field textarea:disabled,
+.gisora-control:disabled {
+    background: #f5f7fa;
+    color: var(--gisora-muted);
+    cursor: not-allowed;
+}
+
+.gisora-control--sm {
+    height: 2.1rem;
+    padding: 0 0.55rem;
+    font-size: 0.78rem;
+}
+
+.gisora-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    height: var(--gisora-control-height);
+    padding: 0 0.9rem;
+    border: 1px solid var(--gisora-border-strong);
+    border-radius: var(--gisora-radius-sm);
+    background: var(--gisora-surface);
+    color: var(--gisora-ink-soft);
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background var(--gisora-transition), border-color var(--gisora-transition), color var(--gisora-transition), box-shadow var(--gisora-transition);
+}
+
+.gisora-button:hover {
+    border-color: var(--gisora-blue-700);
+    color: var(--gisora-blue-700);
+}
+
+.gisora-button:active {
+    transform: translateY(1px);
+}
+
+.gisora-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.gisora-button--primary {
+    border-color: var(--gisora-blue-700);
+    background: var(--gisora-blue-700);
+    color: #ffffff;
+}
+
+.gisora-button--primary:hover {
+    border-color: var(--gisora-blue-800);
+    background: var(--gisora-blue-800);
+    color: #ffffff;
+}
+
+.gisora-button--ghost {
+    border-color: transparent;
+    background: transparent;
+}
+
+.gisora-button--ghost:hover {
+    border-color: var(--gisora-border);
+    background: var(--gisora-blue-50);
+}
+
+.gisora-button--sm {
+    height: 2rem;
+    padding: 0 0.65rem;
+    font-size: 0.76rem;
+}
+
+.gisora-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--gisora-border);
+    border-radius: var(--gisora-radius-md);
+    background: var(--gisora-surface);
+}
+
+.gisora-table {
+    width: 100%;
+    min-width: 34rem;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    color: var(--gisora-ink-soft);
+}
+
+.gisora-table th {
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid var(--gisora-border);
+    background: #f7f9fc;
+    text-align: left;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--gisora-muted);
+}
+
+.gisora-table td {
+    padding: 0.65rem 0.75rem;
+    border-bottom: 1px solid var(--gisora-border);
+    vertical-align: middle;
+}
+
+.gisora-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.gisora-table tbody tr:hover {
+    background: var(--gisora-blue-50);
+}
+
+.gisora-table__number {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.gisora-table__mono {
+    font-family: var(--gisora-font-mono);
+    font-size: 0.76rem;
+}
+
+.gisora-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.gisora-badge--positive {
+    background: var(--gisora-green-50);
+    color: var(--gisora-green-700);
+}
+
+.gisora-badge--neutral {
+    background: #f3f5f8;
+    color: var(--gisora-muted);
+}
+
+.gisora-badge--warning {
+    background: var(--gisora-warning-bg);
+    color: #7a5200;
+}
+
+.gisora-badge--danger {
+    background: #fdf1f1;
+    color: #8a1f1f;
+}
+
+.gisora-table__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.gisora-message {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--gisora-border);
+    border-radius: var(--gisora-radius-sm);
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: var(--gisora-ink-soft);
+    background: #f7f9fc;
+}
+
+.gisora-message--success {
+    border-color: #b9dfcb;
+    background: var(--gisora-green-50);
+    color: var(--gisora-green-700);
+}
+
+.gisora-message--error {
+    border-color: #e5b4b4;
+    background: #fdf1f1;
+    color: #8a1f1f;
+}
+
+.gisora-message--warning {
+    border-color: var(--gisora-warning-border);
+    background: var(--gisora-warning-bg);
+    color: #7a5200;
+}
+
+.gisora-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gisora-space-4);
+}
+
 .rz-card {
     border: 1px solid var(--gisora-border);
+    border-radius: var(--gisora-radius-lg) !important;
+    background: var(--gisora-surface);
     box-shadow: none;
 }
 
 .rz-card-content {
-    padding: 1.25rem;
+    padding: var(--gisora-space-4);
 }
 
-.rz-grid-table thead th {
+.rz-data-grid {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.rz-data-grid .rz-grid-table {
+    min-width: max-content;
+}
+
+.rz-data-grid .rz-grid-table thead th {
     background: #f7f9fc !important;
     color: var(--gisora-muted) !important;
     font-size: 0.7rem !important;
     letter-spacing: 0.07em;
     text-transform: uppercase;
+    white-space: nowrap;
 }
 
-.rz-grid-table tbody tr:hover {
-    background: #f5f8fc;
+.rz-data-grid .rz-grid-table tbody td {
+    padding-block: 0.6rem !important;
+    font-size: 0.82rem !important;
+}
+
+.rz-data-grid .rz-grid-table tbody tr:hover {
+    background: var(--gisora-blue-50);
+}
+
+.rz-data-grid .rz-grid-table tbody tr:last-child td {
+    border-bottom: none;
 }
 
 .rz-button {
+    min-height: var(--gisora-control-height);
+    border-radius: var(--gisora-radius-sm) !important;
     font-weight: 600;
+    font-size: 0.82rem;
     letter-spacing: 0.01em;
+    text-transform: none;
+    box-shadow: none !important;
+    transition: background var(--gisora-transition), border-color var(--gisora-transition), box-shadow var(--gisora-transition);
+}
+
+.rz-button.rz-button-sm {
+    min-height: 2rem;
+    font-size: 0.76rem;
+}
+
+.rz-button:focus-visible {
+    box-shadow: var(--gisora-focus-ring) !important;
+}
+
+.rz-grid-table .rz-button {
+    min-height: 1.9rem;
+    padding: 0 0.6rem;
+    border: 1px solid var(--gisora-border-strong);
+    border-radius: var(--gisora-radius-sm);
+    background: var(--gisora-surface);
+    color: var(--gisora-blue-700);
+    font-size: 0.72rem;
+    font-weight: 650;
+    letter-spacing: 0.02em;
+}
+
+.rz-grid-table .rz-button:hover {
+    border-color: var(--gisora-blue-700);
+    background: var(--gisora-blue-50);
+    color: var(--gisora-blue-800);
+}
+
+.rz-textbox,
+.rz-password,
+.rz-numeric,
+.rz-dropdown,
+.rz-multiselect,
+.rz-datepicker-inline {
+    min-height: var(--gisora-control-height);
+    border-radius: var(--gisora-radius-sm) !important;
+}
+
+.rz-dialog {
+    border-radius: var(--gisora-radius-lg) !important;
+    box-shadow: var(--gisora-shadow-lg) !important;
+}
+
+.rz-dialog-titlebar {
+    padding: var(--gisora-space-3) var(--gisora-space-4);
+    border-bottom: 1px solid var(--gisora-border);
+}
+
+.rz-dialog-title {
+    font-size: 1rem;
+    font-weight: 650;
+}
+
+.rz-dialog-content {
+    padding: var(--gisora-space-4);
+}
+
+.rz-dropdown-panel,
+.rz-datepicker-popup,
+.rz-multiselect-panel {
+    border: 1px solid var(--gisora-border) !important;
+    border-radius: var(--gisora-radius-md) !important;
+    box-shadow: var(--gisora-shadow-md) !important;
+}
+
+.rz-dropdown-item:hover,
+.rz-dropdown-item.rz-state-highlight {
+    background: var(--gisora-blue-50) !important;
+    color: var(--gisora-blue-800) !important;
+}
+
+.rz-notification .rz-notification-item {
+    border-radius: var(--gisora-radius-md) !important;
+    box-shadow: var(--gisora-shadow-md) !important;
+}
+
+.rz-progressbar {
+    height: 0.35rem;
+    border-radius: 999px;
+    background: #dfe7f0;
 }
 
 .territory-select,

@@ -56,6 +56,44 @@ public class VisualIdentityTests(WebAppFixture fixture)
     }
 
     [Fact]
+    public async Task HomeMapFillsTheContentArea()
+    {
+        var page = await fixture.NewPageAsync();
+        await page.SetViewportSizeAsync(1440, 900);
+        await page.GotoAsync(fixture.BaseUrl);
+
+        await Expect(page.Locator(".leaflet-container")).ToBeVisibleAsync();
+
+        var content = await page.Locator(".app-content").BoundingBoxAsync();
+        var map = await page.Locator(".gisora-map-wrapper").BoundingBoxAsync();
+
+        Assert.NotNull(content);
+        Assert.NotNull(map);
+        Assert.True(Math.Abs(map!.Width - content!.Width) <= 2, $"Mapa com largura {map.Width} para conteudo {content.Width}.");
+        Assert.True(Math.Abs(map.Height - content.Height) <= 2, $"Mapa com altura {map.Height} para conteudo {content.Height}.");
+    }
+
+    [Fact]
+    public async Task ScreensHaveNoHorizontalOverflowOnMobile()
+    {
+        var routes = new[] { "", "properties", "map", "territory", "cadastro/quadras", "users", "data" };
+
+        var page = await fixture.NewPageAsync();
+        await page.SetViewportSizeAsync(375, 700);
+
+        foreach (var route in routes)
+        {
+            await page.GotoAsync($"{fixture.BaseUrl}/{route}");
+            await Expect(page.Locator(".app-brand")).ToBeVisibleAsync();
+
+            var overflow = await page.EvaluateAsync<bool>(
+                "() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1");
+
+            Assert.False(overflow, $"/{route} apresentou rolagem horizontal em 375 px.");
+        }
+    }
+
+    [Fact]
     public async Task HomeShowsMapLegendAfterLoadingDemoData()
     {
         var page = await fixture.NewPageAsync();

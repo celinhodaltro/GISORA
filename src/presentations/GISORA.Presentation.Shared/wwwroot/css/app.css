@@ -26,8 +26,13 @@ body {
     min-width: 0;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 1.75rem 2rem 3rem;
+    padding: var(--gisora-content-padding-block) var(--gisora-content-padding-inline) var(--gisora-content-padding-bottom);
     scroll-behavior: smooth;
+}
+
+.gisora-fullbleed {
+    height: calc(100dvh - var(--gisora-header-height));
+    margin: calc(-1 * var(--gisora-content-padding-block)) calc(-1 * var(--gisora-content-padding-inline)) calc(-1 * var(--gisora-content-padding-bottom));
 }
 
 .app-authorizing {
@@ -41,12 +46,12 @@ body {
     display: flex;
     align-items: center;
     gap: 0.875rem;
-    height: 3.75rem;
+    height: var(--gisora-header-height);
     padding: 0 1.25rem;
     background: var(--gisora-surface);
     border-bottom: 1px solid var(--gisora-border);
     box-shadow: 0 1px 0 rgba(18, 33, 47, 0.02);
-    z-index: 30;
+    z-index: var(--gisora-z-header);
 }
 
 .app-header__toggle {
@@ -394,7 +399,7 @@ body {
 
     .app-nav {
         position: fixed;
-        top: 3.75rem;
+        top: var(--gisora-header-height);
         bottom: 0;
         left: 0;
         width: 17rem;
@@ -434,13 +439,15 @@ body {
     .app-backdrop {
         display: block;
         position: fixed;
-        inset: 3.75rem 0 0 0;
+        inset: var(--gisora-header-height) 0 0 0;
         background: rgba(11, 46, 89, 0.35);
         z-index: 15;
     }
 
     .app-content {
-        padding: 1.25rem 1rem 2.5rem;
+        --gisora-content-padding-block: 1.25rem;
+        --gisora-content-padding-inline: 1rem;
+        --gisora-content-padding-bottom: 2.5rem;
     }
 
     .app-header__context {
@@ -450,7 +457,7 @@ body {
 
 .workspace {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 20rem;
+    grid-template-columns: minmax(0, 1fr) clamp(16rem, 22vw, 21rem);
     gap: var(--gisora-space-4, 1rem);
     align-items: start;
 }
@@ -464,6 +471,11 @@ body {
     flex-direction: column;
     gap: var(--gisora-space-4, 1rem);
     min-width: 0;
+    position: sticky;
+    top: 0;
+    max-height: calc(100dvh - var(--gisora-header-height) - 2rem);
+    padding-bottom: 0.25rem;
+    overflow-y: auto;
 }
 
 .workspace__stats {
@@ -493,14 +505,24 @@ body {
 
 .workspace__message {
     margin: 0.6rem 0 0;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid #b9dfcb;
+    border-radius: var(--gisora-radius-sm, 6px);
+    background: var(--gisora-green-50, #eaf4ef);
     color: var(--gisora-green-700, #17603f);
     font-size: 0.8rem;
+    line-height: 1.45;
 }
 
 .workspace__error {
     margin: 0.6rem 0 0;
-    color: var(--gisora-danger, #b3261e);
+    padding: 0.55rem 0.75rem;
+    border: 1px solid #e5b4b4;
+    border-radius: var(--gisora-radius-sm, 6px);
+    background: #fdf1f1;
+    color: #8a1f1f;
     font-size: 0.8rem;
+    line-height: 1.45;
 }
 
 .workspace__note {
@@ -515,13 +537,19 @@ body {
         grid-template-columns: minmax(0, 1fr);
     }
 
+    .workspace__side {
+        position: static;
+        max-height: none;
+        overflow: visible;
+    }
+
     .workspace__stats {
         grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
     }
 }
 
 :root {
-    --map-height-map: clamp(24rem, calc(100vh - 15rem), 50rem);
+    --map-height-map: clamp(24rem, calc(100dvh - var(--gisora-header-height) - 7rem), 50rem);
 }
 
 @media (max-width: 72rem) {
@@ -581,7 +609,9 @@ body {
     }
 
     .app-content {
-        padding: 0.9rem 0.65rem 2rem;
+        --gisora-content-padding-block: 0.9rem;
+        --gisora-content-padding-inline: 0.65rem;
+        --gisora-content-padding-bottom: 2rem;
     }
 
     .gisora-page-header {

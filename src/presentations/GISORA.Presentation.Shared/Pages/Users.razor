@@ -14,26 +14,26 @@
             Description="Contas locais com perfil de acesso. Os dados ficam neste navegador."
             Icon="manage_accounts" />
 
-<RadzenCard class="users-panel">
-    <h2 class="users-panel__title">Novo usuario</h2>
+<section class="gisora-panel users-panel">
+    <h2 class="gisora-panel__title">Novo usuario</h2>
 
     <div class="users-form">
-        <label class="users-field">
+        <label class="gisora-field">
             <span>Nome</span>
             <input type="text" @bind="_name" maxlength="120" autocomplete="off" />
         </label>
 
-        <label class="users-field">
+        <label class="gisora-field">
             <span>E-mail</span>
             <input type="email" @bind="_email" maxlength="160" autocomplete="off" />
         </label>
 
-        <label class="users-field">
+        <label class="gisora-field">
             <span>Senha inicial</span>
             <input type="password" @bind="_password" autocomplete="new-password" />
         </label>
 
-        <label class="users-field">
+        <label class="gisora-field">
             <span>Perfil</span>
             <select @bind="_role" aria-label="Perfil">
                 @foreach (var role in Roles)
@@ -43,105 +43,109 @@
             </select>
         </label>
 
-        <button type="button" class="users-button users-button--primary" disabled="@_busy" @onclick="CreateAsync">
+        <button type="button" class="gisora-button gisora-button--primary" disabled="@_busy" @onclick="CreateAsync">
             Criar usuario
         </button>
     </div>
 
     @if (_message is not null)
     {
-        <p class="users-message" role="status">@_message</p>
+        <p class="gisora-message gisora-message--success users-feedback" role="status">@_message</p>
     }
 
     @if (_error is not null)
     {
-        <p class="users-error" role="alert">@_error</p>
+        <p class="gisora-message gisora-message--error users-feedback" role="alert">@_error</p>
     }
-</RadzenCard>
+</section>
 
-<RadzenCard class="users-panel">
-    <h2 class="users-panel__title">Usuarios cadastrados</h2>
+<section class="gisora-panel users-panel">
+    <h2 class="gisora-panel__title">Usuarios cadastrados</h2>
 
     @if (_users.Count == 0)
     {
-        <p class="users-empty">Nenhum usuario cadastrado.</p>
+        <p class="gisora-panel__text">Nenhum usuario cadastrado.</p>
     }
     else
     {
-        <table class="users-table">
-            <thead>
-                <tr>
-                    <th scope="col">Nome</th>
-                    <th scope="col">E-mail</th>
-                    <th scope="col">Perfil</th>
-                    <th scope="col">Situacao</th>
-                    <th scope="col">Ultimo acesso</th>
-                    <th scope="col">Acoes</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var user in _users)
-                {
+        <div class="gisora-table-wrap">
+            <table class="gisora-table">
+                <thead>
                     <tr>
-                        <td>@user.Name</td>
-                        <td class="users-table__email">@user.Email</td>
-                        <td>
-                            <select class="users-table__select"
-                                    aria-label="@($"Perfil de {user.Name}")"
-                                    value="@user.Role"
-                                    @onchange="args => ChangeRoleAsync(user, args)">
-                                @foreach (var role in Roles)
-                                {
-                                    <option value="@role">@RoleLabels.For(role)</option>
-                                }
-                            </select>
-                        </td>
-                        <td>
-                            <span class="users-status @(user.IsActive ? "users-status--active" : "users-status--inactive")">
-                                @(user.IsActive ? "Ativo" : "Inativo")
-                            </span>
-                        </td>
-                        <td>@(user.LastSignInAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "Nunca")</td>
-                        <td class="users-table__actions">
-                            <button type="button"
-                                    class="users-button"
-                                    aria-label="@($"Alterar situacao de {user.Name}")"
-                                    @onclick="() => ToggleActiveAsync(user)">
-                                @(user.IsActive ? "Desativar" : "Ativar")
-                            </button>
-                            <button type="button"
-                                    class="users-button"
-                                    aria-label="@($"Redefinir senha de {user.Name}")"
-                                    @onclick="() => OpenReset(user.Id.Value)">
-                                Redefinir senha
-                            </button>
-                        </td>
+                        <th scope="col">Nome</th>
+                        <th scope="col">E-mail</th>
+                        <th scope="col">Perfil</th>
+                        <th scope="col">Situacao</th>
+                        <th scope="col">Ultimo acesso</th>
+                        <th scope="col">Acoes</th>
                     </tr>
-
-                    @if (_resetUserId == user.Id.Value)
+                </thead>
+                <tbody>
+                    @foreach (var user in _users)
                     {
                         <tr>
-                            <td colspan="6">
-                                <div class="users-reset">
-                                    <label class="users-field">
-                                        <span>Nova senha de @user.Name</span>
-                                        <input type="password" @bind="_resetPassword" autocomplete="new-password" />
-                                    </label>
-                                    <button type="button" class="users-button users-button--primary" @onclick="() => ResetAsync(user)">
-                                        Salvar senha
+                            <td>@user.Name</td>
+                            <td class="gisora-table__mono">@user.Email</td>
+                            <td>
+                                <select class="gisora-control gisora-control--sm"
+                                        aria-label="@($"Perfil de {user.Name}")"
+                                        value="@user.Role"
+                                        @onchange="args => ChangeRoleAsync(user, args)">
+                                    @foreach (var role in Roles)
+                                    {
+                                        <option value="@role">@RoleLabels.For(role)</option>
+                                    }
+                                </select>
+                            </td>
+                            <td>
+                                <span class="gisora-badge @(user.IsActive ? "gisora-badge--positive" : "gisora-badge--neutral")">
+                                    @(user.IsActive ? "Ativo" : "Inativo")
+                                </span>
+                            </td>
+                            <td class="gisora-table__number">@(user.LastSignInAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "Nunca")</td>
+                            <td>
+                                <div class="gisora-table__actions">
+                                    <button type="button"
+                                            class="gisora-button gisora-button--sm"
+                                            aria-label="@($"Alterar situacao de {user.Name}")"
+                                            @onclick="() => ToggleActiveAsync(user)">
+                                        @(user.IsActive ? "Desativar" : "Ativar")
                                     </button>
-                                    <button type="button" class="users-button" @onclick="CloseReset">
-                                        Cancelar
+                                    <button type="button"
+                                            class="gisora-button gisora-button--sm"
+                                            aria-label="@($"Redefinir senha de {user.Name}")"
+                                            @onclick="() => OpenReset(user.Id.Value)">
+                                        Redefinir senha
                                     </button>
                                 </div>
                             </td>
                         </tr>
+
+                        @if (_resetUserId == user.Id.Value)
+                        {
+                            <tr>
+                                <td colspan="6">
+                                    <div class="users-reset">
+                                        <label class="gisora-field">
+                                            <span>Nova senha de @user.Name</span>
+                                            <input type="password" @bind="_resetPassword" autocomplete="new-password" />
+                                        </label>
+                                        <button type="button" class="gisora-button gisora-button--primary" @onclick="() => ResetAsync(user)">
+                                            Salvar senha
+                                        </button>
+                                        <button type="button" class="gisora-button" @onclick="CloseReset">
+                                            Cancelar
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
                     }
-                }
-            </tbody>
-        </table>
+                </tbody>
+            </table>
+        </div>
     }
-</RadzenCard>
+</section>
 
 @code {
     private static readonly UserRole[] Roles =

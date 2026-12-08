@@ -51,42 +51,14 @@ public class CibTests(WebAppFixture fixture)
         await page.GotoAsync($"{fixture.BaseUrl}/cib");
         await page.WaitForTimeoutAsync(500);
 
-        var selected = false;
+        var property = page.Locator(".gisora-map path.leaflet-interactive").First;
+        await Expect(property).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 30_000 });
 
-        foreach (var relativeY in new[] { 0.2, 0.5, 0.8 })
-        {
-            foreach (var relativeX in new[] { 0.15, 0.5, 0.85 })
-            {
-                await ClickMapAsync(page, relativeX, relativeY);
-
-                if (await page.Locator(".cib-section--selected").CountAsync() > 0)
-                {
-                    selected = true;
-                    break;
-                }
-            }
-
-            if (selected)
-            {
-                break;
-            }
-        }
-
-        Assert.True(selected, "A selecao de imovel no mapa nao abriu o painel lateral.");
-        await Expect(page.Locator(".cib-section--selected")).ToContainTextAsync("Inscricao municipal");
-    }
-
-    private static async Task ClickMapAsync(IPage page, double relativeX, double relativeY)
-    {
-        var map = page.Locator(".gisora-map");
-        await map.ScrollIntoViewIfNeededAsync();
-        await page.WaitForTimeoutAsync(250);
-
-        var box = await map.BoundingBoxAsync();
+        var box = await property.BoundingBoxAsync();
         ArgumentNullException.ThrowIfNull(box);
 
-        await page.Mouse.ClickAsync(
-            box.X + (box.Width * (float)relativeX),
-            box.Y + (box.Height * (float)relativeY));
+        await page.Mouse.ClickAsync(box.X + (box.Width / 2), box.Y + (box.Height / 2));
+
+        await Expect(page.Locator(".cib-section--selected")).ToContainTextAsync("Inscricao municipal");
     }
 }
